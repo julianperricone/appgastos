@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c5c">
+  <meta name="description" content="Bitácora de gastos y ruta para viajar por Patagonia y Cuyo.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Ruta Patagonia y Cuyo</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1 id="tripTitle">Ruta Patagonia y Cuyo</h1>
+        <p>Anisacate · Madryn · Siete Lagos · Mendoza</p>
+      </div>
+      <button class="button button-light" id="backupButton" type="button">Respaldo</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="summary card" aria-label="Resumen del presupuesto">
+      <div class="summary-top">
+        <div>
+          <div class="muted" id="tripDates"></div>
+          <div class="total" id="totalSpent">$0</div>
+          <div class="muted" id="budgetLabel"></div>
+        </div>
+        <span class="pill" id="budgetStatus">En presupuesto</span>
+      </div>
+      <div class="progress"><div id="budgetProgress"></div></div>
+      <div class="progress-labels"><span id="budgetPercent"></span><span id="budgetRemaining"></span></div>
+      <div class="kpis">
+        <div><span class="muted">Disponible</span><strong id="remainingKpi">—</strong></div>
+        <div><span class="muted">Combustible</span><strong id="fuelKpi">$0</strong></div>
+        <div><span class="muted">Promedio/día</span><strong id="averageKpi">$0</strong></div>
+      </div>
+    </section>
+
+    <section id="view-expenses" class="view">
+      <div class="stage-filters" id="stageFilters" aria-label="Filtrar por tramo"></div>
+      <div class="columns">
+        <section class="card">
+          <div class="section-heading"><h2>Movimientos</h2><span class="muted" id="expenseCount"></span></div>
+          <div class="filters">
+            <input id="searchInput" type="search" placeholder="Buscar gasto o lugar" aria-label="Buscar gasto">
+            <select id="categoryFilter" aria-label="Filtrar categoría"></select>
+            <select id="payerFilter" aria-label="Filtrar quién pagó"></select>
+          </div>
+          <div id="expenseList"></div>
+        </section>
+        <div class="side-panels">
+          <section class="card">
+            <div class="section-heading"><h2>Por categoría</h2></div>
+            <div class="panel-content" id="categorySummary"></div>
+          </section>
+          <section class="card">
+            <div class="section-heading"><h2>Combustible</h2></div>
+            <div class="panel-content fuel-summary" id="fuelSummary"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-stages" class="view hidden">
+      <section class="card">
+        <div class="section-heading"><h2>Gastos por tramo</h2><span id="routeTotal" class="muted"></span></div>
+        <div id="stageSummary"></div>
+      </section>
+    </section>
+
+    <section id="view-balances" class="view hidden">
+      <section class="card">
+        <div class="section-heading"><h2>Quién debe a quién</h2><span id="sharedTotal" class="muted"></span></div>
+        <div class="panel-content">
+          <div id="balanceCards" class="balance-grid"></div>
+          <h3>Liquidación sugerida</h3>
+          <div id="settlements"></div>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-settings" class="view hidden">
+      <section class="card">
+        <div class="section-heading"><h2>Presupuesto y fechas</h2></div>
+        <form id="settingsForm" class="panel-content form-stack">
+          <label>Nombre del viaje<input id="tripName" required maxlength="80"></label>
+          <div class="form-grid">
+            <label>Presupuesto total (ARS)<input id="tripBudget" type="number" min="0" step="1000"></label>
+            <label>1 USD en ARS<input id="usdRate" type="number" min="1" step="any"></label>
+          </div>
+          <div class="form-grid">
+            <label>Fecha de salida<input id="startDate" type="date"></label>
+            <label>Fecha de regreso<input id="endDate" type="date"></label>
+          </div>
+          <button class="button primary justify-end" type="submit">Guardar cambios</button>
+        </form>
+      </section>
+      <section class="card">
+        <div class="section-heading"><h2>Viajeros</h2></div>
+        <div class="panel-content">
+          <div class="traveler-list" id="travelerList"></div>
+          <form id="travelerForm" class="inline-form">
+            <input id="travelerName" placeholder="Nombre del viajero" maxlength="50" required>
+            <button class="button" type="submit">Agregar</button>
+          </form>
+        </div>
+      </section>
+      <section class="card">
+        <div class="section-heading"><h2>Instalar en el celular</h2></div>
+        <div class="panel-content muted">
+          Abrí este sitio en Chrome o Safari y elegí <strong>Instalar aplicación</strong> o <strong>Agregar a pantalla de inicio</strong>.
+          Los datos quedan guardados en este dispositivo y la app puede abrirse sin conexión después de la primera carga.
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <nav class="bottom-nav" aria-label="Navegación principal">
+    <button class="nav-button active" data-tab="expenses" type="button">▤<span>Gastos</span></button>
+    <button class="nav-button" data-tab="stages" type="button">⌁<span>Tramos</span></button>
+    <button class="add-button" id="addExpenseButton" type="button" aria-label="Agregar gasto">+</button>
+    <button class="nav-button" data-tab="balances" type="button">♧<span>Saldos</span></button>
+    <button class="nav-button" data-tab="settings" type="button">⚙<span>Ajustes</span></button>
+  </nav>
+
+  <dialog id="expenseDialog" class="dialog">
+    <form id="expenseForm">
+      <div class="dialog-heading"><h2 id="expenseDialogTitle">Nuevo gasto</h2><button class="icon-button" type="button" data-close aria-label="Cerrar">×</button></div>
+      <div class="dialog-body form-stack">
+        <div class="form-grid amount-grid">
+          <label>Monto<input id="amount" type="number" min="0.01" step="any" inputmode="decimal" required></label>
+          <label>Moneda<select id="currency"><option>ARS</option><option>USD</option></select></label>
+        </div>
+        <p id="conversionHint" class="hint hidden"></p>
+        <label>Concepto<input id="description" maxlength="120" placeholder="Ej. Carga de combustible" required></label>
+        <div class="form-grid">
+          <label>Categoría<select id="category"></select></label>
+          <label>Tramo<select id="stage"></select></label>
+        </div>
+        <div id="fuelFields" class="form-grid hidden">
+          <label>Litros<input id="liters" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>Odómetro (km)<input id="odometer" type="number" min="0" step="1" inputmode="numeric"></label>
+        </div>
+        <div class="form-grid">
+          <label>Fecha<input id="expenseDate" type="date" required></label>
+          <label>Medio<select id="paymentMethod"><option>Mercado Pago / QR</option><option>Tarjeta crédito</option><option>Tarjeta débito</option><option>Efectivo</option><option>Transferencia</option></select></label>
+        </div>
+        <label>Pagó<select id="payer"></select></label>
+        <fieldset id="splitField"><legend>Dividir entre</legend><div id="splitChoices" class="split-choices"></div></fieldset>
+        <label>Nota (opcional)<textarea id="note" rows="2" maxlength="300"></textarea></label>
+      </div>
+      <div class="dialog-actions"><button class="button" type="button" data-close>Cancelar</button><button class="button primary" type="submit">Guardar gasto</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="backupDialog" class="dialog">
+    <div class="dialog-heading"><h2>Respaldo y exportación</h2><button class="icon-button" type="button" data-close aria-label="Cerrar">×</button></div>
+    <div class="dialog-body form-stack">
+      <p class="muted">Exportá los movimientos a CSV o guardá todo el viaje en un respaldo JSON.</p>
+      <div class="button-row"><button id="exportCsv" class="button" type="button">Exportar CSV</button><button id="exportJson" class="button primary" type="button">Guardar JSON</button></div>
+      <label>Cargar respaldo JSON<input id="importFile" type="file" accept=".json,application/json"></label>
+      <button id="clearExpenses" class="button danger" type="button">Vaciar todos los gastos</button>
+    </div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="./app.js" defer></script>
+</body>
+</html>
