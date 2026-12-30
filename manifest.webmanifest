@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "Ruta Patagonia y Cuyo",
+  "short_name": "Bitácora Ruta",
+  "description": "Gastos y saldos del viaje por Patagonia y Cuyo.",
+  "lang": "es-AR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#0f4c5c",
+  "background_color": "#f3f6f8",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
